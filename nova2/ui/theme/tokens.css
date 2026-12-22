@@ -1,0 +1,31 @@
+/* file: engine/ui/theme/tokens.css */
+:root {
+  --bg-0: #0b0d12;
+  --bg-1: #11141c;
+  --bg-2: #171b26;
+  --bg-3: #1f2433;
+  --border: #2a3042;
+  --text-0: #e6e9f0;
+  --text-1: #a7aec2;
+  --text-2: #6b7386;
+  --accent: #4f8cff;
+  --accent-2: #7c5cff;
+  --success: #2ecc71;
+  --warn: #f1c40f;
+  --error: #e74c3c;
+  --radius-s: 4px;
+  --radius-m: 8px;
+  --radius-l: 12px;
+  --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.55);
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'Fira Code', Consolas, monospace;
+}
+
+.high-contrast {
+  --bg-0: #000000;
+  --bg-1: #090b10;
+  --border: #5a6789;
+  --text-0: #ffffff;
+  --text-1: #e2e8f0;
+}

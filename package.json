@@ -1,0 +1,13 @@
+{
+  "name": "nexus-engine-studio",
+  "version": "1.0.0",
+  "description": "Engine de jogos 3D/2D em JavaScript puro (ES Modules) com UI dark, Visual Script, Code Editor, IA copy/paste, 1000+ funções e 130 funções de desenho programático.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node tests/run-tests.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

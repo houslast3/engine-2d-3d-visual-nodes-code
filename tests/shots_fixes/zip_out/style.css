@@ -1,0 +1,7 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#070a14;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+.llf-bar{height:46px;background:#0f172a;border-bottom:1px solid #1e293b;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.llf-stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}
+#llf-canvas{max-width:100%;max-height:80vh;border:1px solid #1e293b;border-radius:10px;background:#0b1120}
+#llf-ui{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#llf-ui>*{pointer-events:auto}
