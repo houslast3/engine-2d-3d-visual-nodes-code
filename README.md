@@ -1,5 +1,16 @@
 # LLF Game Engine v2.0 — Referência Completa de Funções, Scripts e Visual Nodes
 
+<img width="1915" height="909" alt="Captura de tela 2026-12-22 161537" src="https://github.com/user-attachments/assets/366a02ff-8ee7-4a26-a8bb-c742afb3c5d7" />
+
+<img width="729" height="573" alt="Captura de tela 2026-12-22 143306" src="https://github.com/user-attachments/assets/97fb337a-1106-49ee-838d-037781604eae" />
+<img width="858" height="637" alt="Captura de tela 2026-12-22 140329" src="https://github.com/user-attachments/assets/16846868-b0c3-45f2-a51d-ce6851287761" />
+<img width="757" height="472" alt="Captura de tela 2026-12-22 125524" src="https://github.com/user-attachments/assets/d32ca087-9ce5-4d38-9fbd-095d0933f764" />
+<img width="1210" height="827" alt="Captura de tela 2026-12-22 125517" src="https://github.com/user-attachments/assets/838a0318-8dfb-4082-8f75-1e384cf16eb8" />
+<img width="684" height="483" alt="Captura de tela 2026-12-22 110227" src="https://github.com/user-attachments/assets/5fed82a3-0119-4295-a53f-ab8e062f2859" />
+<img width="573" height="500" alt="Captura de tela 2026-12-22 104531" src="https://github.com/user-attachments/assets/7384d105-9b6a-464f-9346-5946ef0fe487" />
+
+
+
 > Documento técnico gerado automaticamente a partir do código-fonte da **LLF Game Engine v2.0**.
 > Ideal para enviar diretamente a outra IA (ChatGPT, Claude, Gemini etc.) ao criar jogos, scripts JS, grafos de Visual Script, áudio sintetizado, sprites, UI ou integrações SQLite/PHP.
 
