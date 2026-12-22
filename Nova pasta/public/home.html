@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>LLF Game Engine — Portal, Login e Meus Jogos</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpolygon points='18,2 32,10 32,26 18,34 4,26 4,10' fill='%231e1b4b' stroke='%236366f1' stroke-width='2.5'/%3E%3Cpath d='M10.5 11.5v13h5.5M16.5 11.5v13h4.5M22.5 24.5v-13h5M22.5 17.5h4' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#070a14;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;min-height:100vh}
+  header{position:sticky;top:0;z-index:10;height:60px;background:rgba(11,16,32,.92);backdrop-filter:blur(10px);border-bottom:1px solid #1e293b;display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:#fff;text-decoration:none}
+  .brand small{font-size:10px;font-weight:600;padding:2px 6px;border-radius:99px;background:rgba(99,102,241,.22);color:#a5b4fc;border:1px solid rgba(99,102,241,.4)}
+  nav{display:flex;align-items:center;gap:10px}
+  a.btn,button{cursor:pointer;border:1px solid #334155;background:#131b31;color:#e2e8f0;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+  a.btn:hover,button:hover{border-color:#6366f1;background:#1e293b}
+  .btn-primary{background:linear-gradient(135deg,#4f46e5,#0ea5e9);border-color:transparent;color:#fff}
+  .btn-green{background:#059669;border-color:transparent;color:#fff}
+  .btn-danger{background:#7f1d1d;border-color:#991b1b;color:#fecaca}
+  main{max-width:1180px;margin:0 auto;padding:34px 24px 64px}
+  .hero{background:radial-gradient(circle at 20% 20%,rgba(99,102,241,.24),transparent 52%),radial-gradient(circle at 80% 40%,rgba(56,189,248,.16),transparent 48%),#0e1528;border:1px solid #1e293b;border-radius:16px;padding:36px 34px;display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center;margin-bottom:28px}
+  .hero h1{font-size:34px;line-height:1.15;margin-bottom:10px}
+  .hero p{color:#94a3b8;font-size:15px;line-height:1.55;margin-bottom:18px}
+  .hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .auth-card{background:#090e1c;border:1px solid #1e293b;border-radius:12px;padding:18px}
+  .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+  .auth-tabs button.active{background:#4f46e5;color:#fff;border-color:#6366f1}
+  .field{margin-bottom:9px}
+  .field label{display:block;font-size:11px;color:#94a3b8;margin-bottom:3px}
+  .field input,.field select,.field textarea{width:100%;background:#0f172a;border:1px solid #334155;color:#f1f5f9;border-radius:7px;padding:8px 10px;font-size:13px}
+  .msg{font-size:12px;margin-top:8px;min-height:16px}
+  section{margin-top:30px}
+  .sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+  .sec-head h2{font-size:20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+  .card{background:#0e1528;border:1px solid #1e293b;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+  .card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .badge{font-size:10px;font-weight:700;text-transform:uppercase;padding:2px 7px;border-radius:99px}
+  .b-2d{background:#064e3b;color:#6ee7b7}.b-3d{background:#1e3a8a;color:#93c5fd}.b-nodes{background:#4c1d95;color:#d8b4fe}
+  .b-pub{background:rgba(34,197,94,.18);color:#4ade80}.b-priv{background:rgba(148,163,184,.18);color:#cbd5e1}
+  .card p{font-size:12px;color:#94a3b8;line-height:1.45;flex:1}
+  .card-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .card-acts button,.card-acts a{padding:5px 9px;font-size:11px}
+  .modal-bg{position:fixed;inset:0;background:rgba(2,6,23,.75);display:none;align-items:center;justify-content:center;z-index:50}
+  .modal-bg.open{display:flex}
+  .modal{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:20px;width:420px;max-width:92vw}
+  .toast{position:fixed;bottom:18px;right:18px;background:#0f172a;border:1px solid #22c55e;color:#bbf7d0;padding:10px 16px;border-radius:8px;font-size:13px;display:none;z-index:99}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.php">
+    <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+      <defs><linearGradient id="g1" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#38bdf8"/><stop offset=".5" stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs>
+      <polygon points="18,2 32,10 32,26 18,34 4,26 4,10" fill="#1e1b4b" stroke="url(#g1)" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M10.5 11.5v13h5.5" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M16.5 11.5v13h4.5" stroke="#818cf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M22.5 24.5v-13h5M22.5 17.5h4" stroke="#c084fc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>LLF Game Engine</span>
+    <small>SQLite Cloud</small>
+  </a>
+  <nav>
+    <a class="btn" href="index.php?page=gallery">Galeria Pública</a>
+    <a class="btn btn-primary" href="index.php?page=studio">Abrir Studio</a>
+    <span id="nav-user"></span>
+  </nav>
+</header>
+
+<main>
+  <div class="hero">
+    <div>
+      <h1>Crie jogos 2D, 3D e 100% por Nodes direto no navegador.</h1>
+      <p>Com a <b>LLF Game Engine</b> você desenha sprites com animação e onion skin, sintetiza áudio no estúdio Web Audio, monta UI completa, programa tudo em Visual Script Nodes, salva no <b>SQLite</b> e compartilha link jogável ou link editável.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="index.php?page=studio">Abrir LLF Studio</a>
+        <a class="btn btn-green" href="index.php?page=play&id=node-jumper-2d">Jogar Node Jumper 2D</a>
+        <a class="btn" href="index.php?page=gallery">Explorar Jogos Públicos</a>
+      </div>
+    </div>
+
+    <div class="auth-card" id="auth-box">
+      <div id="auth-logged-out">
+        <div class="auth-tabs">
+          <button id="tab-login" class="active" type="button">Entrar</button>
+          <button id="tab-reg" type="button">Criar Conta</button>
+        </div>
+        <form id="auth-form">
+          <div class="field" id="f-user-wrap" style="display:none"><label>Usuário</label><input id="a-user" placeholder="ex: lucasdev"/></div>
+          <div class="field"><label>Email ou Usuário</label><input id="a-login" required placeholder="voce@email.com"/></div>
+          <div class="field" id="f-disp-wrap" style="display:none"><label>Nome de exibição</label><input id="a-disp" placeholder="Lucas Dev"/></div>
+          <div class="field"><label>Senha</label><input id="a-pass" type="password" required placeholder="••••"/></div>
+          <button type="submit" class="btn-primary" style="width:100%;justify-content:center" id="auth-submit">Entrar</button>
+          <div class="msg" id="auth-msg"></div>
+        </form>
+      </div>
+      <div id="auth-logged-in" style="display:none">
+        <div style="font-size:12px;color:#94a3b8">Conectado como</div>
+        <div style="font-size:18px;font-weight:700;margin:4px 0" id="user-name"></div>
+        <div style="font-size:12px;color:#64748b;margin-bottom:14px" id="user-email"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-green" id="btn-new-game" type="button">+ Novo Jogo</button>
+          <button class="btn-danger" id="btn-logout" type="button">Sair</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="sec-my-games" style="display:none">
+    <div class="sec-head">
+      <h2>Meus Jogos Salvos (SQLite)</h2>
+      <button class="btn-primary" id="btn-new-game-2" type="button">+ Criar Jogo</button>
+    </div>
+    <div class="grid" id="my-games-grid"></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>Jogos Públicos em Destaque</h2>
+      <a class="btn" href="index.php?page=gallery">Ver todos →</a>
+    </div>
+    <div class="grid" id="pub-games-grid"></div>
+  </section>
+</main>
+
+<div class="modal-bg" id="new-modal">
+  <div class="modal">
+    <h3 style="margin-bottom:12px">Novo Jogo na LLF Cloud</h3>
+    <div class="field"><label>Título</label><input id="ng-title" placeholder="Meu Jogo Épico"/></div>
+    <div class="field"><label>Descrição</label><textarea id="ng-desc" rows="2" placeholder="Descreva seu jogo..."></textarea></div>
+    <div class="field"><label>Tipo</label>
+      <select id="ng-mode">
+        <option value="nodes">Visual Script Nodes (2D)</option>
+        <option value="2d">Jogo 2D</option>
+        <option value="3d">Jogo 3D</option>
+      </select>
+    </div>
+    <label style="display:flex;align-items:center;gap:6px;font-size:12px;margin:8px 0 14px">
+      <input type="checkbox" id="ng-pub"/> Publicar na Galeria Pública
+    </label>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button type="button" id="ng-cancel">Cancelar</button>
+      <button type="button" class="btn-primary" id="ng-save">Criar & Abrir</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const toast = (m) => { const t=document.getElementById('toast'); t.textContent=m; t.style.display='block'; setTimeout(()=>t.style.display='none',2600); };
+let mode = 'login';
+let token = localStorage.getItem('llf_token') || '';
+
+const api = async (url, opts={}) => {
+  const sep = url.includes('?') ? '&' : '?';
+  const fullUrl = token && !opts.noToken ? `${url}${sep}token=${encodeURIComponent(token)}` : url;
+  const headers = Object.assign({'Content-Type':'application/json'}, opts.headers||{});
+  if(token) headers.Authorization = 'Bearer ' + token;
+  try {
+    const r = await fetch(fullUrl, Object.assign({ credentials: 'same-origin' }, opts, { headers }));
+    const raw = await r.text();
+    let d = null;
+    try { d = JSON.parse(raw); } catch { d = null; }
+    if (!d) {
+      const snippet = raw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180);
+      return { ok: false, status: r.status, data: { error: `HTTP ${r.status} (resposta não-JSON): ${snippet || 'vazia — verifique se api.php e config.php estão na mesma pasta que index.php'}` } };
+    }
+    return { ok: r.ok, status: r.status, data: d };
+  } catch (err) {
+    return { ok: false, status: 0, data: { error: 'Falha de rede ao chamar ' + url + ': ' + err.message } };
+  }
+};
+
+const setAuthMode = (m) => {
+  mode = m;
+  document.getElementById('tab-login').classList.toggle('active', m==='login');
+  document.getElementById('tab-reg').classList.toggle('active', m==='register');
+  document.getElementById('f-user-wrap').style.display = m==='register' ? 'block' : 'none';
+  document.getElementById('f-disp-wrap').style.display = m==='register' ? 'block' : 'none';
+  const lbl = document.querySelector('#a-login')?.previousElementSibling;
+  if (lbl) lbl.textContent = m==='register' ? 'Email' : 'Email ou Usuário';
+  document.getElementById('a-login').type = m==='register' ? 'email' : 'text';
+  document.getElementById('a-user').required = m==='register';
+  document.getElementById('auth-submit').textContent = m==='register' ? 'Criar Conta' : 'Entrar';
+  document.getElementById('auth-msg').textContent = '';
+};
+document.getElementById('tab-login').onclick = () => setAuthMode('login');
+document.getElementById('tab-reg').onclick = () => setAuthMode('register');
+
+document.getElementById('auth-form').onsubmit = async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById('auth-msg');
+  msg.style.color = '#94a3b8';
+  msg.textContent = mode === 'login' ? 'Entrando...' : 'Criando conta...';
+  const payload = mode === 'login'
+    ? { login: document.getElementById('a-login').value.trim(), password: document.getElementById('a-pass').value }
+    : { username: document.getElementById('a-user').value.trim(), email: document.getElementById('a-login').value.trim(), display_name: document.getElementById('a-disp').value.trim(), password: document.getElementById('a-pass').value };
+  const res = await api(mode==='login' ? 'api.php?action=login' : 'api.php?action=register', { method:'POST', body: JSON.stringify(payload), noToken: true });
+  if (!res.ok) {
+    msg.style.color='#f87171';
+    msg.textContent = res.data.error || ('Erro HTTP ' + res.status);
+    return;
+  }
+  token = res.data.token;
+  localStorage.setItem('llf_token', token);
+  msg.textContent = '';
+  toast('Bem-vindo, ' + res.data.user.display_name + '!');
+  refreshUser();
+};
+
+document.getElementById('btn-logout').onclick = async () => {
+  await api('api.php?action=logout', { method:'POST' });
+  token = '';
+  localStorage.removeItem('llf_token');
+  refreshUser();
+};
+
+const renderGameCard = (g, isOwner=false) => {
+  const bCls = g.mode==='3d'?'b-3d':g.mode==='nodes'?'b-nodes':'b-2d';
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.innerHTML = `
+    <div class="card-top">
+      <strong>${g.title}</strong>
+      <span class="badge ${bCls}">${g.mode}</span>
+    </div>
+    <p>${g.description || 'Sem descrição.'}</p>
+    <div style="font-size:11px;color:#64748b;display:flex;justify-content:space-between">
+      <span>por ${g.owner_name || 'Criador'}</span>
+      <span>${g.plays} plays</span>
+    </div>
+    <div class="card-acts">
+      <a class="btn btn-green" href="${g.play_url}">Jogar</a>
+      ${isOwner ? `<a class="btn btn-primary" href="${g.edit_url}">Editar</a>
+        <button data-act="pub">${g.is_public ? 'Público ✓' : 'Privado'}</button>
+        <button data-act="link-play">Link Jogo</button>
+        <button data-act="link-edit">Link Editar</button>
+        <button class="btn-danger" data-act="del">Excluir</button>` : ''}
+    </div>`;
+  if (isOwner) {
+    el.querySelector('[data-act="pub"]').onclick = async () => {
+      await api('api.php?action=save_game', { method:'POST', body: JSON.stringify({ id: g.id, title: g.title, description: g.description, mode: g.mode, is_public: !g.is_public }) });
+      toast(!g.is_public ? 'Publicado na Galeria!' : 'Definido como privado.');
+      loadMyGames(); loadPublicGames();
+    };
+    el.querySelector('[data-act="link-play"]').onclick = () => {
+      const url = new URL(g.play_url, location.href).href;
+      navigator.clipboard?.writeText(url).catch(() => {});
+      toast('Link do jogo copiado: ' + url);
+    };
+    el.querySelector('[data-act="link-edit"]').onclick = () => {
+      const url = new URL(g.edit_url, location.href).href;
+      navigator.clipboard?.writeText(url).catch(() => {});
+      toast('Link editável copiado: ' + url);
+    };
+    el.querySelector('[data-act="del"]').onclick = async () => {
+      await api('api.php?action=delete_game&id=' + g.id, { method:'POST' });
+      toast('Jogo removido.');
+      loadMyGames(); loadPublicGames();
+    };
+  }
+  return el;
+};
+
+const loadMyGames = async () => {
+  const sec = document.getElementById('sec-my-games');
+  const grid = document.getElementById('my-games-grid');
+  if (!token) { sec.style.display='none'; return; }
+  const res = await api('api.php?action=my_games');
+  if (!res.ok) { sec.style.display='none'; return; }
+  sec.style.display='block';
+  grid.innerHTML='';
+  if (!res.data.games.length) {
+    grid.innerHTML = '<div style="color:#64748b;font-size:13px">Você ainda não salvou jogos. Clique "+ Criar Jogo".</div>';
+    return;
+  }
+  res.data.games.forEach(g => grid.appendChild(renderGameCard(g, true)));
+};
+
+const loadPublicGames = async () => {
+  const grid = document.getElementById('pub-games-grid');
+  const res = await api('api.php?action=public_games');
+  grid.innerHTML='';
+  (res.data.games || []).forEach(g => grid.appendChild(renderGameCard(g, false)));
+};
+
+const refreshUser = async () => {
+  const out = document.getElementById('auth-logged-out');
+  const inn = document.getElementById('auth-logged-in');
+  const navU = document.getElementById('nav-user');
+  if (token) {
+    const res = await api('api.php?action=me');
+    if (res.ok) {
+      out.style.display='none'; inn.style.display='block';
+      document.getElementById('user-name').textContent = res.data.user.display_name;
+      document.getElementById('user-email').textContent = '@' + res.data.user.username + ' • ' + res.data.user.email;
+      navU.innerHTML = `<span style="font-size:12px;color:#a5b4fc;font-weight:600">${res.data.user.display_name}</span>`;
+      loadMyGames();
+      return;
+    } else {
+      token=''; localStorage.removeItem('llf_token');
+    }
+  }
+  out.style.display='block'; inn.style.display='none'; navU.innerHTML='';
+  document.getElementById('sec-my-games').style.display='none';
+};
+
+const openModal = () => document.getElementById('new-modal').classList.add('open');
+document.getElementById('btn-new-game').onclick = openModal;
+document.getElementById('btn-new-game-2').onclick = openModal;
+document.getElementById('ng-cancel').onclick = () => document.getElementById('new-modal').classList.remove('open');
+document.getElementById('ng-save').onclick = async () => {
+  const payload = {
+    title: document.getElementById('ng-title').value || 'Novo Jogo LLF',
+    description: document.getElementById('ng-desc').value || '',
+    mode: document.getElementById('ng-mode').value,
+    is_public: document.getElementById('ng-pub').checked,
+    data: { builtin: document.getElementById('ng-mode').value === '3d' ? 'void_runner' : document.getElementById('ng-mode').value === 'nodes' ? 'node_jumper' : 'pixel_dash' }
+  };
+  const res = await api('api.php?action=save_game', { method:'POST', body: JSON.stringify(payload) });
+  if (res.ok) {
+    document.getElementById('new-modal').classList.remove('open');
+    toast('Jogo criado! Abrindo no Studio...');
+    loadMyGames(); loadPublicGames();
+    const editUrl = res.data.game?.edit_url;
+    if (editUrl) { setTimeout(() => { location.href = editUrl; }, 450); }
+  } else toast(res.data.error || 'Erro ao criar jogo.');
+};
+
+refreshUser();
+loadPublicGames();
+</script>
+</body>
+</html>

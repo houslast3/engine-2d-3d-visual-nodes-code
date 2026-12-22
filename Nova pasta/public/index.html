@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="nexus-build" content="__NEXUS_BUILD_ID__" />
+  <title>LLF Game Engine — 3D/2D & Nodes Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpolygon points='18,2 32,10 32,26 18,34 4,26 4,10' fill='%231e1b4b' stroke='%236366f1' stroke-width='2.5'/%3E%3Cpath d='M10.5 11.5v13h5.5M16.5 11.5v13h4.5M22.5 24.5v-13h5M22.5 17.5h4' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="engine/public/studio.bundle.css?v=20261222j" />
+</head>
+<body>
+  <div id="app" aria-label="LLF Game Engine Studio IDE"></div>
+  <script>
+    (function () {
+      function showBootErr(title, detail) {
+        var box = document.getElementById('nx-boot-err');
+        if (!box) {
+          box = document.createElement('div');
+          box.id = 'nx-boot-err';
+          box.style.cssText = 'position:fixed;bottom:14px;left:14px;right:14px;z-index:99999;background:#2b1115;border:1px solid #f85149;color:#ffdcd7;padding:12px 14px;border-radius:8px;font:12px/1.45 ui-monospace,monospace;white-space:pre-wrap;max-height:40vh;overflow:auto;box-shadow:0 12px 32px rgba(0,0,0,.6)';
+          document.body.appendChild(box);
+        }
+        box.textContent = title + '\n' + detail;
+      }
+      window.__llfShowErr = showBootErr;
+      window.addEventListener('error', function (e) {
+        showBootErr('Erro de execução na LLF Game Engine:', (e.message || e) + (e.filename ? '\n' + e.filename + ':' + e.lineno : ''));
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        var r = e.reason;
+        showBootErr('Promise rejeitada na LLF Game Engine:', (r && (r.stack || r.message)) || String(r));
+      });
+    })();
+  </script>
+  <script src="engine/public/studio.bundle.js?v=20261222j" onerror="window.__llfShowErr('Falha ao carregar engine/public/studio.bundle.js', 'Verifique se o arquivo engine/public/studio.bundle.js foi enviado para o servidor.')"></script>
+</body>
+</html>

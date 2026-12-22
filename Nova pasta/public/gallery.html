@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Galeria Pública — LLF Game Engine</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpolygon points='18,2 32,10 32,26 18,34 4,26 4,10' fill='%231e1b4b' stroke='%236366f1' stroke-width='2.5'/%3E%3Cpath d='M10.5 11.5v13h5.5M16.5 11.5v13h4.5M22.5 24.5v-13h5M22.5 17.5h4' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#070a14;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;min-height:100vh}
+  header{height:60px;background:#0b1020;border-bottom:1px solid #1e293b;display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:#fff;text-decoration:none}
+  nav{display:flex;gap:8px}
+  a.btn,button{cursor:pointer;border:1px solid #334155;background:#131b31;color:#e2e8f0;border-radius:8px;padding:7px 13px;font-size:13px;font-weight:600;text-decoration:none}
+  .btn-primary{background:linear-gradient(135deg,#4f46e5,#0ea5e9);border-color:transparent;color:#fff}
+  .btn-green{background:#059669;border-color:transparent;color:#fff}
+  main{max-width:1180px;margin:0 auto;padding:28px 24px}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;align-items:center}
+  .bar input{flex:1;min-width:220px;background:#0f172a;border:1px solid #334155;color:#f1f5f9;border-radius:8px;padding:9px 12px;font-size:14px}
+  .bar button.active{background:#4f46e5;border-color:#6366f1;color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+  .card{background:#0e1528;border:1px solid #1e293b;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+  .badge{font-size:10px;font-weight:700;text-transform:uppercase;padding:2px 7px;border-radius:99px}
+  .b-2d{background:#064e3b;color:#6ee7b7}.b-3d{background:#1e3a8a;color:#93c5fd}.b-nodes{background:#4c1d95;color:#d8b4fe}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.php">
+    <svg viewBox="0 0 36 36" width="26" height="26" fill="none"><polygon points="18,2 32,10 32,26 18,34 4,26 4,10" fill="#1e1b4b" stroke="#6366f1" stroke-width="2.4"/><path d="M10.5 11.5v13h5.5M16.5 11.5v13h4.5M22.5 24.5v-13h5M22.5 17.5h4" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/></svg>
+    <span>LLF Game Engine</span>
+  </a>
+  <nav>
+    <a class="btn" href="index.php">Portal / Meus Jogos</a>
+    <a class="btn btn-primary" href="index.php?page=studio">Abrir Studio</a>
+  </nav>
+</header>
+<main>
+  <h1 style="margin-bottom:6px">Galeria Pública de Jogos</h1>
+  <p style="color:#94a3b8;font-size:14px;margin-bottom:18px">Jogos criados na LLF Game Engine e marcados como públicos pela comunidade.</p>
+  <div class="bar">
+    <input id="q" placeholder="Buscar jogos por nome ou descrição..."/>
+    <button data-m="" class="active">Todos</button>
+    <button data-m="nodes">Nodes</button>
+    <button data-m="2d">2D</button>
+    <button data-m="3d">3D</button>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+let mode = '';
+const load = async () => {
+  const q = document.getElementById('q').value.trim();
+  const res = await fetch('api.php?action=public_games&mode=' + encodeURIComponent(mode) + '&q=' + encodeURIComponent(q));
+  const data = await res.json();
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  if (!data.games?.length) {
+    grid.innerHTML = '<div style="color:#64748b">Nenhum jogo público encontrado.</div>';
+    return;
+  }
+  data.games.forEach(g => {
+    const b = g.mode==='3d'?'b-3d':g.mode==='nodes'?'b-nodes':'b-2d';
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>${g.title}</strong><span class="badge ${b}">${g.mode}</span>
+      </div>
+      <p style="font-size:12px;color:#94a3b8;flex:1">${g.description || 'Sem descrição.'}</p>
+      <div style="font-size:11px;color:#64748b;display:flex;justify-content:space-between">
+        <span>por ${g.owner_name}</span><span>${g.plays} plays</span>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:4px">
+        <a class="btn btn-green" style="flex:1;text-align:center" href="${g.play_url}">Jogar Agora</a>
+      </div>`;
+    grid.appendChild(card);
+  });
+};
+document.getElementById('q').addEventListener('input', load);
+document.querySelectorAll('.bar button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.bar button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    mode = b.dataset.m;
+    load();
+  };
+});
+load();
+</script>
+</body>
+</html>
